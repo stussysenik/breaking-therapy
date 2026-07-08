@@ -1,0 +1,33 @@
+/* CSS-land mirror of tokens.ts — the token source for hand-authored global
+ * stylesheets (view transitions, reduced-motion). StyleX generates per-component
+ * vars from tokens.stylex.ts; this sheet exposes the same values as named custom
+ * properties for the document-level CSS the compiler doesn't touch. Values MUST
+ * match tokens.ts. */
+:root {
+  /* palette */
+  --paper: oklch(98.5% 0.002 80);
+  --ink: oklch(14.5% 0.01 80);
+  --ink-2: oklch(40% 0.01 80);
+  --ink-3: oklch(52.5% 0.01 80);
+  --ink-4: oklch(68% 0.01 80);
+  --accent: oklch(55% 0.22 25);
+  --hairline: color-mix(in srgb, currentColor, transparent 88%);
+
+  /* motion durations */
+  --motion-instant: 50ms;
+  --motion-fast: 120ms;
+  --motion-normal: 220ms;
+  --motion-slow: 400ms;
+  --motion-slower: 600ms;
+
+  /* easings */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.59, 0.01, 0.28, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-page: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* page (view) transition timing — philosophy pageTransitions */
+  --vt-out: 250ms;
+  --vt-in: 350ms;
+  --vt-in-delay: 50ms;
+}

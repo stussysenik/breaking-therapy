@@ -1,0 +1,74 @@
+/* Cross-document View Transitions — pure CSS, zero JS. MPA navigation animates
+ * page-to-page; stable view-transition-names on the title and artwork give
+ * shared-element continuity for free. Canvases opt out entirely. Unsupported
+ * browsers get instant navigation (no polyfill by design). */
+@import "../../design/tokens.css";
+
+@view-transition {
+  navigation: auto;
+}
+
+/* Shared-element continuity: title + artwork persist across documents. */
+.story-title {
+  view-transition-name: story-title;
+}
+.story-artwork {
+  view-transition-name: story-artwork;
+}
+
+/* WebGL canvases never participate — snapshotting a live GL surface janks. */
+canvas,
+[data-webgl-canvas] {
+  view-transition-name: none;
+}
+
+/* old page leaves: opacity 0 + blur + slight shrink; new page enters larger. */
+::view-transition-old(root) {
+  animation-duration: var(--vt-out);
+  animation-timing-function: var(--ease-page);
+  animation-name: vt-old;
+}
+::view-transition-new(root) {
+  animation-duration: var(--vt-in);
+  animation-delay: var(--vt-in-delay);
+  animation-timing-function: var(--ease-page);
+  animation-name: vt-new;
+}
+
+@keyframes vt-old {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(0.99);
+  }
+}
+@keyframes vt-new {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(1.01);
+  }
+}
+
+/* Reduced-motion kill-switch — every decorative system off, final state kept.
+ * Also honored by a persisted user toggle via [data-motion="off"]. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root[data-motion="off"] ::view-transition-old(*),
+:root[data-motion="off"] ::view-transition-new(*) {
+  animation: none !important;
+}

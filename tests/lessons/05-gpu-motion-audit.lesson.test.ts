@@ -60,11 +60,17 @@ describe("gpu-motion — only compositor properties animate", () => {
 });
 
 describe("gpu-motion — durations/easings reference tokens", () => {
-  it("no raw ms or cubic-bezier literals outside src/design/tokens.ts", () => {
+  // The token source (TS + its CSS mirror) is where raw values are allowed to
+  // live; everything else must reference them.
+  const TOKEN_SOURCES = new Set(["src/design/tokens.ts", "src/design/tokens.css"]);
+
+  it("no raw ms or cubic-bezier literals outside the token source", () => {
     for (const f of [...tsx, ...css]) {
-      if (f.path === "src/design/tokens.ts") continue;
+      if (TOKEN_SOURCES.has(f.path)) continue;
       const code = stripCommentsAndStrings(f.text);
-      expect(/\b\d+ms\b/.test(code), `${f.path} hardcodes a duration (use a token)`).toBe(
+      // ban integer ms durations; the fractional reduced-motion sentinel
+      // (0.01ms) is a platform idiom, not a design duration.
+      expect(/(?<![\d.])\d+ms\b/.test(code), `${f.path} hardcodes a duration (use a token)`).toBe(
         false,
       );
       expect(/cubic-bezier\(/.test(code), `${f.path} hardcodes an easing (use a token)`).toBe(
