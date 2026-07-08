@@ -1,0 +1,26 @@
+{
+  "name": "breaking-therapy-storefront",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Art-first, guest-only storefront for a mental-health-awareness tee label. Server-first RedwoodSDK + Medusa v2, onion architecture, parametric SVG designs.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "test:lessons": "vitest run tests/lessons",
+    "design": "node scripts/design.mjs",
+    "build": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.1.1",
+    "eslint": "^10.6.0",
+    "typescript": "~5.9.0",
+    "typescript-eslint": "^8.63.0",
+    "vitest": "^4.1.10"
+  }
+}
