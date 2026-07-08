@@ -23,7 +23,7 @@ Protocol for every task (teacher→student): run the named lesson first and obse
 
 - [x] 4.1 `<StoryPage mode>` typed layouts (`statement | scroll | gallery`) + worker routes and 404 statement page, driven by `tests/lessons/06-story-mode.lesson.test.ts` (each mode renders its single layout; nesting a second StoryPage fails the render assertion; mode is an ADT matched exhaustively). Verify: `npx vitest run tests/lessons/06-story-mode.lesson.test.ts` exits 0.
 - [x] 4.2 Cross-document view transitions in CSS (`@view-transition`, `view-transition-name` on title/artwork, `none` on canvases) + global reduced-motion kill-switch, driven by `tests/lessons/07-view-transitions.lesson.test.ts` (stylesheet contains the at-rule and names; reduced-motion block disables transitions/animation). Verify: `npx vitest run tests/lessons/07-view-transitions.lesson.test.ts` exits 0.
-- [ ] 4.3 Client-JS budget: `tests/lessons/08-native-first.lesson.test.ts` scans `src/` for `"use client"` — every match must be allowlisted with a justification comment, allowlist ≤ 5. Verify: `npx vitest run tests/lessons/08-native-first.lesson.test.ts` exits 0.
+- [x] 4.3 Client-JS budget: `tests/lessons/08-native-first.lesson.test.ts` scans `src/` for `"use client"` — every match must be allowlisted with a justification comment, allowlist ≤ 5. Verify: `npx vitest run tests/lessons/08-native-first.lesson.test.ts` exits 0.
 
 ## 5. WebGL layer (R3F) & motion leaf
 
