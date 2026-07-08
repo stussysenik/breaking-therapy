@@ -11,7 +11,7 @@ Protocol for every task (teacher→student): run the named lesson first and obse
 
 ## 2. Kernel (onion L0–L1)
 
-- [ ] 2.1 `src/kernel/core/` primitives — `Result<E, A>` (`ok`/`err` constructors, `map`/`flatMap`/`match`), `assertNever`, `Brand<T, Tag>` helper + smart constructors (`Handle`, `Seed`, `CartId`) returning `Result` — driven by `tests/lessons/02-typed-core.lesson.test.ts` (Result laws on known cases; smart constructors reject invalid input as typed errors, never throw; assertNever throws only on impossible input). Verify: `npx vitest run tests/lessons/02-typed-core.lesson.test.ts` exits 0.
+- [x] 2.1 `src/kernel/core/` primitives — `Result<E, A>` (`ok`/`err` constructors, `map`/`flatMap`/`match`), `assertNever`, `Brand<T, Tag>` helper + smart constructors (`Handle`, `Seed`, `CartId`) returning `Result` — driven by `tests/lessons/02-typed-core.lesson.test.ts` (Result laws on known cases; smart constructors reject invalid input as typed errors, never throw; assertNever throws only on impossible input). Verify: `npx vitest run tests/lessons/02-typed-core.lesson.test.ts` exits 0.
 - [ ] 2.2 Onion audit `tests/lessons/03-onion-audit.lesson.test.ts` — static import-direction scan: `src/kernel/**` imports only from `src/kernel/`; `src/ports/**` only kernel; `@medusajs/js-sdk` only under `src/adapters/medusa/`; plus convention scan of `src/`: no `throw` outside `kernel/core/assertNever`, no `class` declarations, no `null` in exported type positions, kernel models use `readonly`/`ReadonlyArray`, every `switch` on a `kind`-tagged union has an `assertNever` default. Verify: `npx vitest run tests/lessons/03-onion-audit.lesson.test.ts` exits 0.
 
 ## 3. Design system
