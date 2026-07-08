@@ -22,6 +22,7 @@ export default tseslint.config(
     files: ["tests/**", "scripts/**", "vitest.config.ts"],
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-non-null-assertion": "off",
       "no-console": "off",
     },
   },
