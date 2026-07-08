@@ -1,0 +1,65 @@
+schema: spec-driven
+
+context: |
+  Project: breaking-therapy — a pgLang-inspired (pglang.com) art-first storefront
+  for a mental-health-awareness t-shirt label. Bold typographic/calligraphic
+  visual identity; tees carry trend-breaking, topology-inspired graphics and can
+  be printed on demand anywhere in the world.
+
+  Tech stack (fixed, do not substitute):
+  - RedwoodSDK (rwsdk — Cloudflare Workers, React Server Components, Vite);
+    server-first, minimal client JS ("least interactive, native as much as we can")
+  - MedusaJS v2 (self-hosted, Postgres) as commerce backend via @medusajs/js-sdk
+    (cart mutations in server functions; in-app guest checkout with Stripe
+    Payment Element via the Medusa Stripe payment provider)
+  - Native HTML interactivity preferred over JS: <details>, <dialog>, popover,
+    form posts to server actions; client components only where unavoidable
+  - Parametric tee designs: pure deterministic generator (seed manifest -> SVG),
+    server-rendered inline on pages, exported to print-DPI PNG for POD; web
+    standards only (SVG/CSS), no previous attempt exists to reference
+  - Base UI (headless React primitives) styled with StyleX for any composed
+    UI surfaces (cart drawer/dialog, read-only status dashboards)
+  - TypeScript strict mode; no compiler bypasses
+  - StyleX for styling (design tokens, zero-runtime atomic CSS)
+  - three.js via React Three Fiber v9 (+ selective drei): one persistent lazy
+    frameloop="demand" canvas for statement 3D and calligraphic SDF display type
+    (drei/troika Text); semantic HTML text always present underneath for a11y/SEO
+  - Two-tier compositor-bound motion (transform/opacity/filter/clip-path only):
+    CSS-native for ambient/structural motion, Motion (motion.dev — LazyMotion
+    strict, budgeted imports) for interruptible interactions and morphing;
+    View Transitions API for page-to-page storytelling; the studied language
+    lives in docs/design-philosophy.json
+  - Vitest for unit tests; Playwright for E2E
+  - Payments: in-app checkout — native forms for email/address/shipping over
+    the kernel checkout state machine, then Stripe Payment Element (card data
+    only in Stripe iframes, SAQ A). Fully functional guest payments.
+
+  Hard exclusions:
+  - NO authentication, NO customer accounts, NO login, NO permission flows of
+    any kind. Guest-only commerce. Consequently NO custom write/provisioning
+    dashboards (a writable dashboard without auth is publicly writable):
+    provisioning happens in Medusa Admin; in-app dashboards are read-only.
+  - No overlapping/parallel animation systems: one storytelling mode per page,
+    nothing fighting the compositor. GSAP, Lenis, framer-motion(-3d), and
+    scroll-jacking are banned; Motion is the single JS animation library.
+
+  Conventions:
+  - Implementer is an AI agent (Claude Opus 4.8). Artifacts must be
+    self-sufficient: exact file paths, exact commands, acceptance criteria.
+  - Teacher->student unit-based testing: for every task the spec author
+    ("teacher") defines failing lesson tests first with explanatory intent
+    comments; the implementer ("student") writes the minimum code to turn them
+    green. Red -> green proof required before a task is checked off.
+  - Atomic batching: each task lands in a reviewable diff, target < 100 LOC.
+  - Surgical diffs, match existing style, SRP, DRY-by-grep, KISS.
+
+rules:
+  tasks:
+    - Each task must name the lesson test file it must turn green, and the exact verify command
+    - Order tasks so the app builds and typechecks after every task
+    - Keep each task under ~100 LOC of implementation diff
+  proposal:
+    - Include a "Non-goals" section listing auth/accounts and anything deferred
+  design:
+    - State GPU-animation and accessibility constraints explicitly
+    - Include the WebGL layer (R3F canvas island, SDF display type) and its progressive-enhancement fallback

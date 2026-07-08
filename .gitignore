@@ -1,0 +1,31 @@
+# deps
+node_modules/
+medusa/node_modules/
+
+# build output
+dist/
+.wrangler/
+medusa/.medusa/
+medusa/dist/
+*.tsbuildinfo
+
+# env
+.env
+.env.*
+!.env.example
+medusa/.env
+medusa/.env.*
+!medusa/.env.example
+
+# test / tooling
+coverage/
+playwright-report/
+test-results/
+.vitest/
+
+# generated print exports (kept out of history; regenerable via `npm run design -- --all`)
+designs/out/*.png
+
+# os / editor
+.DS_Store
+*.log

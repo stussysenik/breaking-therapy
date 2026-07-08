@@ -1,0 +1,171 @@
+{
+  "name": "breaking-therapy — design philosophy",
+  "version": "1.0.0",
+  "date": "2026-07-08",
+  "thesis": "Typography is the interface. Commerce is invisible machinery. Motion is communication, never decoration. Every value below is a token, every rule is lesson-enforceable — the vibe is auditable, not vibes.",
+  "studied": {
+    "stussysenik.com": {
+      "url": "https://stussysenik.com",
+      "verdict": "Polish comes from a total token system, not heavy tech. No three.js at all — the hero is a 1.1kB ASCII torus whose first frame is server-rendered. Native View Transitions (fade + blur(4px) + 1% scale, 250/350ms, 50ms stagger). Five motion durations, three named easings, everything references the vars — which is why all motion feels like one hand made it. ~100kB gz total JS.",
+      "steal": [
+        "First frame of every decorative renderer exists in server HTML before JS runs",
+        "Two-voice typography: one sans for content, one mono for ALL metadata (dates, labels, nav, captions) with tabular-nums",
+        "Near-neutrals with a temperature: bg oklch(98.5% .002 80), never #fff; strict 4-stop text lightness ramp",
+        "Hairlines and half-hairlines (color-mix hairline at 50% transparency) express the entire layout grid",
+        "Motion easing as brand personality (their steps(6) terminal flicker) — not default ease everywhere",
+        "User-facing motion kill-switch persisted, applied pre-paint by a tiny inline script",
+        "Microcopy is part of the design system; comments in shipped source written to be read"
+      ]
+    },
+    "pentagram.com": {
+      "url": "https://www.pentagram.com",
+      "verdict": "Grayscale + one sacred accent (#E61428, used ONLY on logo and link hovers). One typeface (Plain) in three light weights, no bold — display sizes get LIGHTER as they grow. One house easing cubic-bezier(.59,.01,.28,1) at 0.3–0.5s covers nearly everything. Hover never zooms images; it reveals metadata (tags slide up 400ms). All hover gated behind @media (hover:hover) and (pointer:fine).",
+      "steal": [
+        "Hierarchy is size, not weight; bigger display type gets lighter weight",
+        "Typography tokens are complete objects (size+weight+leading+tracking+features swap together per breakpoint)",
+        "Color scarcity makes the artwork the loudest thing on the page",
+        "Tight gutters (12–16px), huge vertical rhythm (8–12rem sections): density horizontally, air vertically",
+        "One forced aspect ratio on the work grid; variety comes from content, never layout jitter",
+        "Caption formula enforced structurally: name + one sentence, no CTA text",
+        "Links are 1px gradient underlines, transparent by default, accent on hover"
+      ]
+    },
+    "canon": {
+      "sources": [
+        "emilkowal.ski (Great Animations, You Don't Need Animations, 7 Practical Tips, Vaul, Sonner)",
+        "devouringdetails.com (Rauno Freiberg — inferring intent, motion choreography, contained gestures)",
+        "rauno.me/craft/interaction-design + interfaces.rauno.me",
+        "joshwcomeau.com spring physics",
+        "vercel.com design engineering",
+        "benji.org/family-values (Family: Simplicity, Fluidity, Delight)"
+      ]
+    }
+  },
+  "creed": [
+    "One statement per page. The page IS the message; commerce is a whisper under it.",
+    "Server HTML is the design's baseline rendering, never an error state. Every decorative layer (WebGL, motion) is enhancement over an already-complete page.",
+    "60fps or nothing — below it, everything else becomes useless (Kowalski).",
+    "Animate to communicate: state change, spatial origin, feedback, continuity. 'It looks cool' is not a justification.",
+    "Frequency kills novelty: budget delight inversely to usage frequency (Family). Checkout success gets the magic; the cart button gets near-zero motion.",
+    "Sometimes the best animation is no animation — try removing it and see if the interaction feels snappier.",
+    "Polish uniformly: one neglected corner (404, empty cart, error states) makes the whole product feel unpolished.",
+    "Taste is trained in code: prototype for feel in the real medium, articulate WHY something feels good, iterate to greatness."
+  ],
+  "typography": {
+    "voices": {
+      "display": "One calligraphic/display face for statements. As display size grows, weight gets lighter (Pentagram: 400→375→350).",
+      "text": "One sans for content.",
+      "meta": "One mono for ALL metadata — dates, prices, labels, nav, captions — with font-variant-numeric: tabular-nums. The mono voice is the 'engineer' signature (stussysenik)."
+    },
+    "scale": "Fluid clamp() steps, hero up to clamp(4rem, 3rem + 5vw, 10rem). Tracking: tighter (-0.02…-0.04em) as size grows, widest (+0.08…+0.15em) on tiny uppercase labels. Line-heights tight: 1.05 display / 1.2 heading / 1.55 body — nothing looser.",
+    "hierarchy": "Size and case do the work (lowercase nav, UPPERCASE tracked labels), not weight and not color.",
+    "tokensAreObjects": "Each text style is one complete token object (size+weight+leading+tracking+feature-settings) that swaps atomically per breakpoint. One class = one guaranteed-correct style."
+  },
+  "color": {
+    "ground": "Paper, not white: oklch near-neutral with a warm temperature, e.g. oklch(98.5% 0.002 80).",
+    "ink": "Near-black, 4-stop lightness ramp for hierarchy (≈14.5% / 40% / 52.5% / 68% L). Body ink on paper ≥ 4.5:1 (WCAG AA).",
+    "accent": "Exactly one sacred chromatic accent, reserved for at most two jobs (link hover underline + focus/brand mark). Never buttons, never headings, never backgrounds.",
+    "rule": "Color scarcity is what makes the tee artwork the loudest thing on every page."
+  },
+  "space": {
+    "rhythm": "Powers-of-two spacing scale. Tight gutters (12–16px) against huge vertical section spacing (8–12rem): density horizontally, air vertically.",
+    "ornament": "1px hairline rules are the ONLY ornament. Half-hairlines via color-mix(in srgb, border, transparent 50%) for sub-hierarchy.",
+    "grids": "One forced aspect ratio per grid (3/2 for artwork cards). Two card widths maximum, alternating. Variety comes from the parametric designs, never from layout jitter."
+  },
+  "motion": {
+    "durations": {
+      "instant": "50ms — tooltips after the first, theme/keyboard-triggered anything",
+      "fast": "120ms — hover states, small controls, tooltip enter (~125ms ease-out)",
+      "normal": "220ms — most UI feedback; interactions feel immediate ≤200ms (Rauno)",
+      "slow": "400ms — large-surface reveals, metadata slides",
+      "slower": "600ms — page-level statements only; nothing on the site exceeds 800ms except ambient loops"
+    },
+    "easings": {
+      "out": "cubic-bezier(0.16, 1, 0.3, 1) — DEFAULT for anything entering or responding to input; fast start reads as fast response (Kowalski)",
+      "inOut": "cubic-bezier(0.59, 0.01, 0.28, 1) — house crossfade/move curve for elements traveling within the screen (Pentagram's signature)",
+      "sheet": "cubic-bezier(0.32, 0.72, 0, 1) — drawers/cart dialog (Vaul/iOS sheet curve)",
+      "banned": "ease-in on UI, ever. Built-in CSS 'ease' curves are usually too weak — use these custom curves."
+    },
+    "springs": "Springs for gesture-driven motion only (they carry velocity across interruption). Tune stiffness/damping by feel, never copy configs. Reserve springs for motion, not color/opacity (Comeau).",
+    "rules": [
+      "Exit faster than enter. Enter animates; exit may be instant or a subtle fade.",
+      "Never animate keyboard-triggered or high-frequency actions (command-menu, focus moves, theme toggle): frequency destroys novelty and animation becomes friction.",
+      "Every animation is interruptible and redirectable mid-flight — CSS transitions or springs, never blocking keyframes on dynamic UI.",
+      "Origin-aware motion: elements scale/emerge from their trigger; transform-origin is never blindly center.",
+      "Never enter from scale(0): dialogs from ~0.95 + opacity 0; press-scale buttons to scale(0.97) on :active.",
+      "Scale magnitude with element size: small controls move subtly (2–4px), large sheets move more.",
+      "Choreograph, don't synchronize: stagger siblings ~30–50ms; nature rarely moves in perfect unison.",
+      "One continuous element beats two: persist and morph (button→dialog, card→hero) rather than cross-fading duplicates (Family).",
+      "Compositor-only properties: transform, opacity, filter, clip-path. Anything else fails the lesson.",
+      "Perceived performance is a design material: ~2px blur to bridge awkward state gaps; skip delays on repeated tooltips; ease-out reads faster than it is."
+    ],
+    "pageTransitions": "Cross-document View Transitions API, CSS-only: old page → opacity 0 + blur(4px) + scale(0.99) @ 250ms; new page ← blur(4px) + scale(1.01) @ 350ms with 50ms delay; cubic-bezier(0.4, 0, 0.2, 1). Stable view-transition-name on title + artwork gives shared-element continuity for free. Canvases get view-transition-name: none.",
+    "reducedMotion": "prefers-reduced-motion disables view transitions, decorative animation, scroll-snap, ambient loops, and the WebGL layer's motion — in EVERY system, checked separately. Every reveal has a final-state rendering. Plus a user-facing motion kill-switch, persisted, applied pre-paint."
+  },
+  "motionDev": {
+    "package": "motion (motion.dev) — import from motion/react. NEVER framer-motion (legacy alias) and NEVER framer-motion-3d (deprecated Feb 2025, no React 19).",
+    "bundleLadder": {
+      "micro": "import { animate } from 'motion/mini' — 2.3kB WAAPI-only, for micro-interactions",
+      "components": "LazyMotion strict + m components (motion/react-m): ~4.6kB initial, domAnimation (+15kB) loaded async",
+      "layout": "domMax (+25kB) ONLY in trees that actually use layout/layoutId/drag",
+      "scroll": "scroll() — 5.1kB, rides native ScrollTimeline (stays smooth with a pegged main thread)"
+    },
+    "rsc": "Pages stay server components. Motion lives in thin 'use client' leaves (or motion/react-client); initial styles render into server HTML — no hydration flash.",
+    "morphing": {
+      "sharedElement": "Cross-document = View Transitions names. In-page = layoutId (AnimatePresence mode popLayout for exits).",
+      "shape": "clipPath / borderRadius morphs — cheapest morph that exists, WAAPI-accelerable.",
+      "svgPath": "Motion morphs the d attribute natively ONLY when both paths share command structure. The parametric tee generator emits fixed-segment-count paths BY CONSTRUCTION, so any design can natively morph into any other — no flubber, no 13kB. This is the signature move: designs melt between seeds.",
+      "text": "Shared-letter text morphs for statement transitions (Family's 'Continue'→'Confirm' pattern) — rare moments only."
+    },
+    "banned": "GSAP, Lenis/Locomotive/smooth-scroll wrappers, scroll-jacking, framer-motion-3d, animating layout properties (width/height/top/left) outside FLIP."
+  },
+  "webgl": {
+    "stack": "three (WebGL renderer — skip three/webgpu in 2026) + @react-three/fiber@9 (React 19) + drei, selectively imported.",
+    "doctrine": [
+      "ONE persistent canvas app-wide (drei <View> scissoring if multiple viewports); never multiple <Canvas> — contexts are capped and expensive.",
+      "<Canvas frameloop='demand' dpr={[1,2]} gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }} performance={{ min: 0.5 }}>.",
+      "Every out-of-React mutation calls invalidate(); MotionValues bridge via .on('change', invalidate) + read .get() inside useFrame. Zero setState in useFrame; mutate refs with delta.",
+      "Hoist scratch Vector3s; useMemo geometries/materials; toggle visible for variants — never mount/unmount meshes at runtime.",
+      "AdaptiveDpr + PerformanceMonitor drive a quality factor; regress() on interaction.",
+      "<Preload all /> after first paint so first interaction never hitches on shader compile.",
+      "drei <Text> (troika SDF, worker layout) for display type in 3D — the MSDF pipeline without a build-time atlas.",
+      "MeshTransmissionMaterial on at most ONE hero object: samples ≤ 4, resolution ≤ 256, no backside.",
+      "Draco+Meshopt geometry, KTX2 textures, decoders self-hosted and prefetched; hero GLB ≤ 2MB.",
+      "Postprocessing: skip it, or one EffectComposer pass with multisampling={0}."
+    ],
+    "loading": "The 3D island is NEVER on the LCP path. Server HTML renders a complete poster/statement in the canvas slot; the ~200–250kB gz island lazy-mounts on IntersectionObserver or pointer intent. No WebGL2, GL failure, reduced-motion + data-saver → the island never mounts and the page is still the design, not a fallback.",
+    "viewTransitions": "The canvas lives outside the transitioned subtree with view-transition-name: none — never rely on the scene animating DURING a view transition."
+  },
+  "interaction": {
+    "hover": "ALL hover effects gated behind @media (hover: hover) and (pointer: fine). Touch users never see dead hover states.",
+    "hoverSemantics": "Hover reveals information (metadata, price, 'Visit →'), never zooms or distorts the artwork (Pentagram).",
+    "touch": "Input font-size ≥ 16px (kills iOS zoom). No autofocus on touch. touch-action disabled inside custom gestures. Generous drag bounds — sliders work beyond their visual box.",
+    "gestures": "Dismiss on velocity (≈0.11 px/ms) OR distance — fast flicks win. Proportional resistance past bounds. Lightweight effects may fire mid-gesture; committing/destructive actions only on release (peek without commitment). Dismissals inherit the throw's velocity and angle.",
+    "focus": "Global :focus-visible ring (2px accent, 2px offset). Toggles apply immediately without confirmation. pointer-events: none on all decorative layers."
+  },
+  "performance": {
+    "budgets": {
+      "shellJS": "≤ 100kB gz total JS on any commerce-critical route (stussysenik ships an entire portfolio in ~100kB).",
+      "threeIsland": "~200–250kB gz, lazy, never blocking LCP, cached immutable.",
+      "motion": "≤ 25kB gz total motion code on any route (mini + LazyMotion domAnimation).",
+      "css": "Per-component code-split; tokens sheet + route CSS ≤ 15kB gz."
+    },
+    "tactics": [
+      "Prerender/server-render everything; full content in the initial response; links are links.",
+      "Hashed immutable assets, max-age=31536000; hover/intent prefetch for route data.",
+      "Fonts: self-hosted woff2, preconnect, display=swap, subset; variable font only if actually used.",
+      "Images: LQIP blur-up (tiny blurred thumb as background-image), art-directed <picture>, srcset always (the one place stussysenik slips — we don't).",
+      "The fastest animation library is the browser: View Transitions, ScrollTimeline, scroll-snap, <details>, popover — reach for motion.dev only above the platform's ceiling."
+    ]
+  },
+  "accessibility": {
+    "baseline": "Semantic HTML under every layer of flash; the site fully works with JS disabled (payment step excepted, with an explanatory statement).",
+    "decoration": "Every decorative layer (canvas, ambient animation) is aria-hidden and absent from the accessibility tree.",
+    "contrast": "Body ink/paper ≥ 4.5:1; consider a first-class high-contrast theme, not just compliance.",
+    "motion": "Reduced-motion respected in every independent system (view transitions, scroll-snap, component transitions, WebGL, ambient loops) — verified per-system by lessons, not one global assumption."
+  },
+  "enforcement": {
+    "principle": "Every rule above that can be statically scanned becomes a lesson test: motion-property allowlist (transform|opacity|filter|clip-path), library bans (gsap, lenis, framer-motion, framer-motion-3d, tailwind, styled-components), duration/easing values must reference tokens, hover blocks must sit inside (hover:hover) media queries, 'use client' allowlist, canvas island must render its server fallback, reduced-motion block must exist per system.",
+    "tokens": "src/design/tokens.stylex.ts is the single source of truth; this file is its philosophy and its values are seeded from here."
+  }
+}
