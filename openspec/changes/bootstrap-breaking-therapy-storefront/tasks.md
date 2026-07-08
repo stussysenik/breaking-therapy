@@ -6,8 +6,8 @@ Protocol for every task (teacher→student): run the named lesson first and obse
 
 - [ ] 1.1 Scaffold RedwoodSDK storefront (`npx create-rwsdk`, minimal starter, TypeScript strict), add `@medusajs/js-sdk` + `@medusajs/types`, Vitest + Playwright + lint scripts; commit `.env.example` with `MEDUSA_BACKEND_URL`, `MEDUSA_PUBLISHABLE_KEY`, `PUBLIC_STRIPE_KEY`. Verify: `npm run typecheck && npm run build` exits 0. (No lesson — bootstrap task that makes the test runner exist.)
 - [ ] 1.2 Scaffold Medusa v2 backend in `medusa/` (`npx create-medusa-app`, Postgres, version pinned to match `@medusajs/js-sdk`), configure Stripe payment provider (`@medusajs/payment-stripe`), commit `medusa/.env.example` with `DATABASE_URL`, `STRIPE_API_KEY`, `PRINTFUL_API_KEY`. Verify: `cd medusa && npm run build` exits 0 and `npx medusa db:migrate` completes against a local Postgres. (No lesson — backend bootstrap; seed comes in 9.1 once the 12 manifests exist.)
-- [ ] 1.3 Author meta-lesson `tests/lessons/00-lesson-protocol.lesson.test.ts` (naming pattern, `@concept/@why/@done` doc tags, no `.skip`/`.todo`, bans `@ts-ignore`/`as any` in `src/`). Verify: `npx vitest run tests/lessons/00-lesson-protocol.lesson.test.ts` exits 0.
-- [ ] 1.4 Prove zero auth surface via `tests/lessons/01-no-auth-surface.lesson.test.ts` (greps `src/` for `login|logout|authenticate|password|customer`; bans `/store/customers` auth calls; removes any starter remnants). Verify: `npx vitest run tests/lessons/01-no-auth-surface.lesson.test.ts` exits 0.
+- [x] 1.3 Author meta-lesson `tests/lessons/00-lesson-protocol.lesson.test.ts` (naming pattern, `@concept/@why/@done` doc tags, no `.skip`/`.todo`, bans `@ts-ignore`/`as any` in `src/`). Verify: `npx vitest run tests/lessons/00-lesson-protocol.lesson.test.ts` exits 0.
+- [x] 1.4 Prove zero auth surface via `tests/lessons/01-no-auth-surface.lesson.test.ts` (greps `src/` for `login|logout|authenticate|password|customer`; bans `/store/customers` auth calls; removes any starter remnants). Verify: `npx vitest run tests/lessons/01-no-auth-surface.lesson.test.ts` exits 0.
 
 ## 2. Kernel (onion L0–L1)
 
