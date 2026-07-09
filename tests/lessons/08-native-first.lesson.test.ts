@@ -21,6 +21,7 @@ const ALLOWLIST = new Set<string>([
   "src/app/components/motion/index.tsx",
   "src/app/components/cart/CartIsland.tsx",
   "src/app/components/payment/PaymentStep.tsx",
+  "src/app/components/story/StoryPage.tsx",
 ]);
 
 const hasUseClient = (text: string): boolean =>

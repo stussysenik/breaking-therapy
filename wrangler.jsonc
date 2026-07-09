@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "breaking-therapy",
+  "main": "src/worker.tsx",
+  "compatibility_date": "2025-08-21",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    // Guest-only storefront: no auth secrets by design. The commerce backend URL
+    // and publishable keys are the only config. `COMMERCE=fixture` runs the baked
+    // 12-design catalog with no backend (used for the public demo deploy);
+    // `COMMERCE=medusa` points at MEDUSA_BACKEND_URL.
+    "COMMERCE": "fixture",
+    "MEDUSA_BACKEND_URL": "http://localhost:9000",
+    "MEDUSA_PUBLISHABLE_KEY": "pk_replace_me",
+    "PUBLIC_STRIPE_KEY": "pk_test_replace_me"
+  }
+}

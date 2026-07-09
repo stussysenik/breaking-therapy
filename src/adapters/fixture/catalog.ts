@@ -53,6 +53,11 @@ const buildProduct = (raw: RawDesign): Product | undefined => {
   };
 };
 
+/** Pure manifest→Product mapping, worker-safe (no disk I/O). The worker feeds it
+ *  the 12 manifests via Vite glob import; the Node fixture path feeds it disk reads. */
+export const buildCatalog = (raws: ReadonlyArray<RawDesign>): ReadonlyArray<Product> =>
+  raws.map(buildProduct).filter((p): p is Product => p !== undefined);
+
 const loadManifests = (): ReadonlyArray<RawDesign> => {
   let names: string[];
   try {
@@ -73,6 +78,4 @@ const loadManifests = (): ReadonlyArray<RawDesign> => {
 };
 
 /** The 12 launch designs, sorted by handle for deterministic ordering. */
-export const fixtureCatalog: ReadonlyArray<Product> = loadManifests()
-  .map(buildProduct)
-  .filter((p): p is Product => p !== undefined);
+export const fixtureCatalog: ReadonlyArray<Product> = buildCatalog(loadManifests());

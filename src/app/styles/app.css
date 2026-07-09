@@ -1,0 +1,451 @@
+/* Presentation layer — the design system's visual skin over the semantic HTML the
+ * server components emit. Token *values* live in tokens.css (:root, light); this
+ * sheet consumes them, adds typography + layout, and defines the dark theme as a
+ * runtime override of the same custom properties (tokens.ts stays light-only, the
+ * auditable source of truth). One paper ground, a 4-stop ink ramp, 1px hairlines,
+ * huge vertical air, fluid display type, one sacred accent for hover/focus. */
+
+/* ---- theme -------------------------------------------------------------- */
+:root {
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
+
+  --shell-max: 78rem;
+  --measure: 34rem; /* readable line length for body copy */
+
+  color-scheme: light;
+}
+
+/* Warm near-black paper, warm off-white ink — the exact inverse posture of the
+ * light palette, same hue-80 low-chroma family. Applied both by OS preference
+ * (unless the guest forced light) and by explicit toggle. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: oklch(15% 0.006 80);
+    --ink: oklch(93% 0.004 80);
+    --ink-2: oklch(78% 0.004 80);
+    --ink-3: oklch(64% 0.004 80);
+    --ink-4: oklch(50% 0.004 80);
+    --accent: oklch(68% 0.19 25);
+    --hairline: color-mix(in srgb, currentColor, transparent 84%);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: oklch(15% 0.006 80);
+  --ink: oklch(93% 0.004 80);
+  --ink-2: oklch(78% 0.004 80);
+  --ink-3: oklch(64% 0.004 80);
+  --ink-4: oklch(50% 0.004 80);
+  --accent: oklch(68% 0.19 25);
+  --hairline: color-mix(in srgb, currentColor, transparent 84%);
+  color-scheme: dark;
+}
+
+/* ---- base --------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+/* ---- masthead ----------------------------------------------------------- */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md, 1rem);
+  padding: 0.9rem clamp(1rem, 5vw, 4rem);
+  background: color-mix(in srgb, var(--paper), transparent 12%);
+  backdrop-filter: saturate(1.1) blur(8px);
+  border-bottom: 1px solid var(--hairline);
+}
+.masthead__mark {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+}
+.masthead__nav {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(1rem, 3vw, 2rem);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-family: var(--font-mono);
+  color: var(--ink-3);
+}
+.masthead__link {
+}
+.masthead__link:hover {
+  color: var(--accent);
+}
+.theme-toggle {
+  appearance: none;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  color: var(--ink);
+  border-color: var(--ink-4);
+}
+/* The label names the theme the click will switch TO. Default light shows "dark";
+ * OS-dark (unless forced light) and forced-dark show "light"; forced light wins. */
+.theme-toggle__to-light {
+  display: none;
+}
+.theme-toggle__to-dark {
+  display: inline;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle__to-dark {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .theme-toggle__to-light {
+    display: inline;
+  }
+}
+:root[data-theme="dark"] .theme-toggle__to-dark {
+  display: none;
+}
+:root[data-theme="dark"] .theme-toggle__to-light {
+  display: inline;
+}
+:root[data-theme="light"] .theme-toggle__to-dark {
+  display: inline;
+}
+:root[data-theme="light"] .theme-toggle__to-light {
+  display: none;
+}
+
+/* ---- story layouts ------------------------------------------------------ */
+main[data-layout] {
+  max-width: var(--shell-max);
+  margin-inline: auto;
+  padding: clamp(1rem, 5vw, 4rem);
+}
+main[data-layout="single"] {
+  min-height: calc(100dvh - 4rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  padding-block: clamp(3rem, 12vh, 9rem);
+}
+main[data-layout="grid"] {
+  padding-block: clamp(2rem, 6vw, 5rem);
+}
+main[data-layout="flow"] {
+  display: flow-root;
+}
+
+/* ---- display headline --------------------------------------------------- */
+.story-eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--ink-3);
+}
+.story-headline {
+  margin: 0;
+  max-width: 18ch;
+}
+.story-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 340;
+  font-size: var(--d1, clamp(3rem, 2rem + 6vw, 8rem));
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+main[data-layout="single"] .story-title {
+  font-size: clamp(2.75rem, 1.6rem + 7vw, 7.5rem);
+}
+.story-lede {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.3125rem);
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.story-cta {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--ink-4);
+}
+.story-cta:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ---- drops gallery ------------------------------------------------------ */
+.drop-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  border-top: 1px solid var(--hairline);
+  border-left: 1px solid var(--hairline);
+}
+.drop-cell {
+  border-right: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+.drop-cell__link {
+  display: grid;
+  gap: 0.75rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  height: 100%;
+}
+.drop-cell__link:hover {
+  background: color-mix(in srgb, var(--ink), transparent 96%);
+}
+.drop-cell__art {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+/* The only motion in the grid is compositor-safe: the artwork breathes on hover. */
+.drop-cell__art svg {
+  transition: transform var(--motion-normal) var(--ease-out);
+}
+.drop-cell__link:hover .drop-cell__art svg {
+  transform: scale(1.03);
+}
+.drop-cell__art svg {
+  width: 100%;
+  height: 100%;
+}
+.drop-cell__statement {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 380;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.drop-cell__link:hover .drop-cell__statement {
+  color: var(--accent);
+}
+.drop-cell__price {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.drop-empty {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.2rem + 3vw, 3rem);
+  line-height: 1.1;
+  max-width: 22ch;
+  color: var(--ink-2);
+}
+
+/* ---- tee statement page ------------------------------------------------- */
+main[data-layout="single"] .tee-art {
+  width: min(100%, 34rem);
+  aspect-ratio: 1;
+  align-self: center;
+  border: 1px solid var(--hairline);
+}
+.tee-art svg {
+  width: 100%;
+  height: 100%;
+}
+.tee-buy {
+  display: grid;
+  gap: 1.5rem;
+  width: min(100%, 34rem);
+  align-self: center;
+}
+.tee-sizes {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.tee-sizes__legend {
+  width: 100%;
+  padding: 0;
+  margin-bottom: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-3);
+}
+.tee-size {
+  position: relative;
+  cursor: pointer;
+}
+.tee-size input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.tee-size__label {
+  display: grid;
+  place-items: center;
+  min-width: 3rem;
+  padding: 0.6rem 0.5rem;
+  border: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+}
+.tee-size:hover .tee-size__label {
+  border-color: var(--ink-4);
+}
+.tee-size input:checked + .tee-size__label {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.tee-size input:focus-visible + .tee-size__label {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tee-size[data-available="false"] {
+  cursor: not-allowed;
+}
+.tee-size[data-available="false"] .tee-size__label {
+  color: var(--ink-4);
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.tee-add {
+  appearance: none;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.95rem 1.25rem;
+  cursor: pointer;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.tee-add:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+}
+.tee-add:active {
+  transform: translateY(1px);
+}
+
+/* ---- 404 (statement) ---------------------------------------------------- */
+main[data-layout="single"] h1 {
+  font-family: var(--font-display);
+  font-weight: 340;
+  font-size: clamp(2.5rem, 1.5rem + 6vw, 6rem);
+  line-height: 1.03;
+  letter-spacing: -0.025em;
+  margin: 0;
+  max-width: 16ch;
+}
+main[data-layout="single"] p {
+  max-width: var(--measure);
+  color: var(--ink-2);
+  margin: 0;
+}
+main[data-layout="single"] a:not(.story-cta) {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  border-bottom: 1px solid var(--ink-4);
+  padding-bottom: 0.2rem;
+}
+main[data-layout="single"] a:not(.story-cta):hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ---- WebGL headline slot: keep it out of the a11y/layout flow ----------- */
+.story-headline__gl {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---- responsive niceties ------------------------------------------------ */
+@media (max-width: 34rem) {
+  main[data-layout="single"] {
+    align-items: stretch;
+  }
+  .story-headline {
+    max-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop-cell__art svg,
+  .tee-add {
+    transition: none;
+  }
+  .drop-cell__link:hover .drop-cell__art svg {
+    transform: none;
+  }
+}

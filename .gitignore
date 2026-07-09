@@ -13,6 +13,7 @@ medusa/dist/
 .env
 .env.*
 !.env.example
+.dev.vars
 medusa/.env
 medusa/.env.*
 !medusa/.env.example

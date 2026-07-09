@@ -5,21 +5,30 @@
   "type": "module",
   "description": "Art-first, guest-only storefront for a mental-health-awareness tee label. Server-first RedwoodSDK + Medusa v2, onion architecture, parametric SVG designs.",
   "scripts": {
+    "dev": "vite dev",
+    "dev:init": "rw-scripts dev-init",
+    "build": "vite build",
+    "preview": "vite preview",
+    "worker:run": "rw-scripts worker-run",
+    "clean:vite": "rm -rf ./node_modules/.vite",
+    "release": "rw-scripts ensure-deploy-env && npm run clean:vite && npm run build && wrangler deploy",
+    "generate": "rw-scripts ensure-env && wrangler types --include-runtime false",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:lessons": "vitest run tests/lessons",
     "drop": "tsx scripts/drop.ts",
-    "design": "tsx scripts/design.ts",
-    "build": "tsc --noEmit"
+    "design": "tsx scripts/design.ts"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "1.33.2",
+    "@cloudflare/workers-types": "4.20260426.1",
     "@eslint/js": "^10.0.1",
     "@resvg/resvg-js": "^2.6.2",
-    "@types/node": "^26.1.1",
+    "@types/node": "~25.6.0",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@types/three": "^0.185.0",
@@ -27,7 +36,9 @@
     "tsx": "^4.23.0",
     "typescript": "~5.9.0",
     "typescript-eslint": "^8.63.0",
-    "vitest": "^4.1.10"
+    "vite": "~8.1.0",
+    "vitest": "^4.1.10",
+    "wrangler": "4.85.0"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
@@ -39,8 +50,10 @@
     "@stripe/stripe-js": "^9.9.0",
     "@stylexjs/stylex": "^0.19.0",
     "motion": "^12.42.2",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "react-server-dom-webpack": "19.2.6",
+    "rwsdk": "1.5.7",
     "three": "^0.185.1"
   }
 }
