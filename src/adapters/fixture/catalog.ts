@@ -1,84 +1,78 @@
-// Fixture catalog — a small, deterministic set of Products built from real
-// manifests via the smart constructors. Used by lessons and local dev so the
-// storefront renders before Medusa exists. Anything that fails validation is
-// dropped (never thrown); the inputs below are all known-valid.
+// Fixture catalog — the 12 launch designs as Products, built from the committed
+// manifests (the single source of truth) so lessons and local dev render the real
+// drop before Medusa exists. Node/dev-only: it reads designs/ from disk; production
+// catalog data comes from the Medusa adapter. Commerce fields (title/price/sizes)
+// are synthesized here — Medusa owns them for real. Invalid manifests are skipped,
+// never thrown.
+import { readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { isOk } from "@kernel/core/result";
 import { Handle } from "@kernel/core/brand";
-import { DesignDef } from "@kernel/design";
+import { DesignDef, type RawDesign } from "@kernel/design";
 import { Money } from "@kernel/model";
 import type { Product, Variant } from "@kernel/model";
 
-interface RawFixture {
-  readonly handle: string;
-  readonly title: string;
-  readonly statement: string;
-  readonly seed: number;
-  readonly topology: { readonly density: number; readonly winding: number; readonly distortion: number };
-  readonly currencyCode: string;
-  readonly priceAmount: number; // minor units
-  readonly sizes: ReadonlyArray<{ readonly size: string; readonly available: boolean }>;
-}
-
-const RAW: ReadonlyArray<RawFixture> = [
-  {
-    handle: "boundaries-are-love",
-    title: "Boundaries Are Love — Tee",
-    statement: "boundaries are love",
-    seed: 88231,
-    topology: { density: 9, winding: 0.5, distortion: 0.7 },
-    currencyCode: "USD",
-    priceAmount: 3800,
-    sizes: [
-      { size: "S", available: true },
-      { size: "M", available: true },
-      { size: "L", available: true },
-      { size: "XL", available: false },
-    ],
-  },
-  {
-    handle: "sit-with-it",
-    title: "Sit With It — Tee",
-    statement: "sit with it",
-    seed: 41902,
-    topology: { density: 3, winding: 0, distortion: 0.1 },
-    currencyCode: "USD",
-    priceAmount: 3800,
-    sizes: [
-      { size: "S", available: true },
-      { size: "M", available: true },
-      { size: "L", available: true },
-      { size: "XL", available: true },
-    ],
-  },
+const DESIGNS = fileURLToPath(new URL("../../../designs", import.meta.url));
+const CURRENCY = "USD";
+const PRICE = 3800; // $38.00 flat across the drop
+const SIZES: ReadonlyArray<{ readonly size: string; readonly available: boolean }> = [
+  { size: "S", available: true },
+  { size: "M", available: true },
+  { size: "L", available: true },
+  { size: "XL", available: false }, // one sold-out size so the disabled path is real
 ];
+
+const titleize = (s: string): string => `${s.replace(/\b\w/g, (c) => c.toUpperCase())} — Tee`;
 
 const buildVariant = (
   handle: string,
-  raw: RawFixture["sizes"][number],
+  s: { readonly size: string; readonly available: boolean },
   price: Money,
 ): Variant => ({
-  id: `var_${handle}_${raw.size.toLowerCase()}`,
-  size: raw.size,
-  available: raw.available,
+  id: `var_${handle}_${s.size.toLowerCase()}`,
+  size: s.size,
+  available: s.available,
   price,
 });
 
-const buildProduct = (raw: RawFixture): Product | undefined => {
-  const handle = Handle.make(raw.handle);
-  const design = DesignDef.make({ statement: raw.statement, seed: raw.seed, topology: raw.topology });
-  const price = Money.make(raw.priceAmount, raw.currencyCode);
+const buildProduct = (raw: RawDesign): Product | undefined => {
+  const rawHandle = raw.handle;
+  if (!rawHandle) return undefined;
+  const handle = Handle.make(rawHandle);
+  const design = DesignDef.make(raw);
+  const price = Money.make(PRICE, CURRENCY);
   if (!isOk(handle) || !isOk(design) || !isOk(price)) return undefined;
   return {
     handle: handle.value,
-    title: raw.title,
+    title: titleize(raw.statement),
     statement: raw.statement,
     artwork: design.value,
-    variants: raw.sizes.map((s) => buildVariant(raw.handle, s, price.value)),
+    variants: SIZES.map((s) => buildVariant(rawHandle, s, price.value)),
     price: price.value,
   };
 };
 
-/** The committed fixture catalog — every entry above is valid, so all build. */
-export const fixtureCatalog: ReadonlyArray<Product> = RAW.map(buildProduct).filter(
-  (p): p is Product => p !== undefined,
-);
+const loadManifests = (): ReadonlyArray<RawDesign> => {
+  let names: string[];
+  try {
+    names = readdirSync(DESIGNS);
+  } catch {
+    return [];
+  }
+  const out: RawDesign[] = [];
+  for (const name of names.sort()) {
+    if (!name.endsWith(".json")) continue;
+    try {
+      out.push(JSON.parse(readFileSync(join(DESIGNS, name), "utf8")) as RawDesign);
+    } catch {
+      // skip an unreadable/invalid manifest rather than crash the catalog
+    }
+  }
+  return out;
+};
+
+/** The 12 launch designs, sorted by handle for deterministic ordering. */
+export const fixtureCatalog: ReadonlyArray<Product> = loadManifests()
+  .map(buildProduct)
+  .filter((p): p is Product => p !== undefined);
