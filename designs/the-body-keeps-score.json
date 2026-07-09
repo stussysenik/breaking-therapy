@@ -1,0 +1,10 @@
+{
+  "handle": "the-body-keeps-score",
+  "statement": "the body keeps score",
+  "seed": 63344,
+  "topology": {
+    "density": 5,
+    "winding": 0.75,
+    "distortion": 0.35
+  }
+}

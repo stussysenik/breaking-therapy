@@ -1,0 +1,10 @@
+{
+  "handle": "feelings-are-not-facts",
+  "statement": "feelings are not facts",
+  "seed": 22817,
+  "topology": {
+    "density": 4,
+    "winding": 0.3,
+    "distortion": 0.2
+  }
+}

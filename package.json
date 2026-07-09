@@ -9,6 +9,7 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:lessons": "vitest run tests/lessons",
+    "drop": "tsx scripts/drop.ts",
     "design": "node scripts/design.mjs",
     "build": "tsc --noEmit"
   },
@@ -21,6 +22,7 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "eslint": "^10.6.0",
+    "tsx": "^4.23.0",
     "typescript": "~5.9.0",
     "typescript-eslint": "^8.63.0",
     "vitest": "^4.1.10"

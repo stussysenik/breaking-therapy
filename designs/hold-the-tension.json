@@ -1,0 +1,10 @@
+{
+  "handle": "hold-the-tension",
+  "statement": "hold the tension",
+  "seed": 10298,
+  "topology": {
+    "density": 12,
+    "winding": 1,
+    "distortion": 0.25
+  }
+}

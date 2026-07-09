@@ -1,0 +1,10 @@
+{
+  "handle": "sit-with-it",
+  "statement": "sit with it",
+  "seed": 41902,
+  "topology": {
+    "density": 3,
+    "winding": 0,
+    "distortion": 0.1
+  }
+}

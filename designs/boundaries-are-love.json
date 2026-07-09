@@ -1,0 +1,10 @@
+{
+  "handle": "boundaries-are-love",
+  "statement": "boundaries are love",
+  "seed": 88231,
+  "topology": {
+    "density": 9,
+    "winding": 0.5,
+    "distortion": 0.7
+  }
+}

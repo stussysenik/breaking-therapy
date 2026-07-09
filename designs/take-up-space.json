@@ -1,0 +1,10 @@
+{
+  "handle": "take-up-space",
+  "statement": "you are allowed to take up space",
+  "seed": 91765,
+  "topology": {
+    "density": 11,
+    "winding": 1.8,
+    "distortion": 0.9
+  }
+}

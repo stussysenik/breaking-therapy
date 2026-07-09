@@ -1,0 +1,10 @@
+{
+  "handle": "you-are-not-the-trend",
+  "statement": "you are not the trend",
+  "seed": 12345,
+  "topology": {
+    "density": 6,
+    "winding": 1,
+    "distortion": 0.4
+  }
+}

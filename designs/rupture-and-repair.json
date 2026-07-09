@@ -1,0 +1,10 @@
+{
+  "handle": "rupture-and-repair",
+  "statement": "rupture and repair",
+  "seed": 55127,
+  "topology": {
+    "density": 10,
+    "winding": 2,
+    "distortion": 0.8
+  }
+}

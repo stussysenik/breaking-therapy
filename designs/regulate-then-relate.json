@@ -1,0 +1,10 @@
+{
+  "handle": "regulate-then-relate",
+  "statement": "regulate then relate",
+  "seed": 71890,
+  "topology": {
+    "density": 7,
+    "winding": 1.2,
+    "distortion": 0.5
+  }
+}

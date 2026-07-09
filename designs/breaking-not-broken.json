@@ -1,0 +1,10 @@
+{
+  "handle": "breaking-not-broken",
+  "statement": "breaking, not broken",
+  "seed": 47612,
+  "topology": {
+    "density": 6,
+    "winding": 0.2,
+    "distortion": 0.45
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "handle": "name-it-to-tame-it",
+  "statement": "name it to tame it",
+  "seed": 30411,
+  "topology": {
+    "density": 8,
+    "winding": 1.5,
+    "distortion": 0.6
+  }
+}

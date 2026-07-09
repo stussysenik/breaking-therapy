@@ -1,0 +1,10 @@
+{
+  "handle": "still-your-work",
+  "statement": "not your fault, still your work",
+  "seed": 34756,
+  "topology": {
+    "density": 4,
+    "winding": 1.6,
+    "distortion": 0.55
+  }
+}
