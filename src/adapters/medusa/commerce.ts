@@ -10,6 +10,7 @@ import type { DesignDef } from "@kernel/design";
 import type { HttpTypes } from "@medusajs/types";
 import type { AddLineInput, CommercePort, CommerceResult } from "@ports/commerce";
 import { mapProduct, mapCart } from "./mapping";
+import { messageOf, translate } from "./errors";
 
 /** The SDK-facing seam: the two Store product reads the catalog needs. */
 export interface CatalogSource {
@@ -34,25 +35,6 @@ export interface MedusaCommerceDeps {
   /** Present once the Store cart endpoints are wired (guest-checkout §8). */
   readonly cart?: CartSource;
 }
-
-const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e));
-
-/** HTTP status the Medusa js-sdk attaches to a thrown FetchError, if any. */
-const statusOf = (e: unknown): number | undefined => {
-  const s = (e as { status?: unknown }).status;
-  return typeof s === "number" ? s : undefined;
-};
-
-/** A thrown SDK error → the right CommerceError value; nothing escapes the ring.
- *  4xx the buyer can act on (bad request / conflict / unprocessable) → UserError;
- *  404 → NotFound; everything else (5xx, network) → Unavailable. */
-const translate = (e: unknown): CommerceError => {
-  const status = statusOf(e);
-  if (status === 404) return CommerceError.notFound(messageOf(e));
-  if (status === 400 || status === 409 || status === 422)
-    return CommerceError.userError(messageOf(e));
-  return CommerceError.unavailable(messageOf(e));
-};
 
 export const makeMedusaCommerce = (deps: MedusaCommerceDeps): CommercePort => {
   const { source, resolveArtwork, cart } = deps;

@@ -5,7 +5,7 @@
 import { type Result, ok, err } from "@kernel/core/result";
 import { Handle, CartId } from "@kernel/core/brand";
 import { Money, CommerceError } from "@kernel/model";
-import type { Cart, CartLine, Product, Variant } from "@kernel/model";
+import type { Cart, CartLine, Order, Product, Variant } from "@kernel/model";
 import type { DesignDef } from "@kernel/design";
 import type { HttpTypes } from "@medusajs/types";
 
@@ -125,4 +125,11 @@ export const mapCart = (store: HttpTypes.StoreCart): Result<CommerceError, Cart>
     subtotal: subtotal.value,
     total: total.value,
   });
+};
+
+/** Recorded Store order JSON → the app's readonly Order. Total is the backend's. */
+export const mapOrder = (store: HttpTypes.StoreOrder): Result<CommerceError, Order> => {
+  const total = money(store.total, store.currency_code);
+  if (total.kind === "err") return total;
+  return ok({ id: store.id, total: total.value });
 };
