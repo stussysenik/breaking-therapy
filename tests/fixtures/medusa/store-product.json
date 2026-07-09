@@ -1,0 +1,89 @@
+{
+  "id": "prod_01J000000000000000000001",
+  "title": "Boundaries Are Love — Tee",
+  "handle": "boundaries-are-love",
+  "subtitle": null,
+  "description": "boundaries are love",
+  "is_giftcard": false,
+  "status": "published",
+  "thumbnail": null,
+  "collection": null,
+  "categories": null,
+  "type": null,
+  "tags": null,
+  "images": [],
+  "options": [
+    {
+      "id": "opt_size",
+      "title": "Size",
+      "values": [
+        { "id": "optval_s", "value": "S" },
+        { "id": "optval_m", "value": "M" },
+        { "id": "optval_l", "value": "L" },
+        { "id": "optval_xl", "value": "XL" }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "id": "variant_s",
+      "title": "S",
+      "sku": "BAL-S",
+      "manage_inventory": true,
+      "allow_backorder": false,
+      "inventory_quantity": 12,
+      "options": [{ "id": "optval_s", "value": "S", "option_id": "opt_size" }],
+      "calculated_price": {
+        "id": "price_s",
+        "calculated_amount": 38,
+        "original_amount": 38,
+        "currency_code": "usd"
+      }
+    },
+    {
+      "id": "variant_m",
+      "title": "M",
+      "sku": "BAL-M",
+      "manage_inventory": false,
+      "allow_backorder": false,
+      "inventory_quantity": null,
+      "options": [{ "id": "optval_m", "value": "M", "option_id": "opt_size" }],
+      "calculated_price": {
+        "id": "price_m",
+        "calculated_amount": 38,
+        "original_amount": 38,
+        "currency_code": "usd"
+      }
+    },
+    {
+      "id": "variant_l",
+      "title": "L",
+      "sku": "BAL-L",
+      "manage_inventory": true,
+      "allow_backorder": true,
+      "inventory_quantity": 0,
+      "options": [{ "id": "optval_l", "value": "L", "option_id": "opt_size" }],
+      "calculated_price": {
+        "id": "price_l",
+        "calculated_amount": 42,
+        "original_amount": 42,
+        "currency_code": "usd"
+      }
+    },
+    {
+      "id": "variant_xl",
+      "title": "XL",
+      "sku": "BAL-XL",
+      "manage_inventory": true,
+      "allow_backorder": false,
+      "inventory_quantity": 0,
+      "options": [{ "id": "optval_xl", "value": "XL", "option_id": "opt_size" }],
+      "calculated_price": {
+        "id": "price_xl",
+        "calculated_amount": 38,
+        "original_amount": 38,
+        "currency_code": "usd"
+      }
+    }
+  ]
+}
