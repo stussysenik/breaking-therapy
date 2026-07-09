@@ -48,6 +48,13 @@ export function collect(dir: string, exts: readonly string[]): SourceFile[] {
 /** All TypeScript/TSX source under src/. */
 export const srcFiles = (): SourceFile[] => collect(SRC, [".ts", ".tsx"]);
 
+/** Strip only comments, keeping string/template literals — for scans that must
+ *  still see literal arguments like frameloop="demand" or import("motion/react")
+ *  while ignoring `<Canvas>` written in a doc comment. */
+export function stripComments(text: string): string {
+  return text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
+}
+
 /** Strip line (//) and block (/* *\/) comments and string/template literals so
  *  scans match real code, not prose or example strings. Good enough for audits. */
 export function stripCommentsAndStrings(text: string): string {
