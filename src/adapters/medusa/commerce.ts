@@ -9,7 +9,7 @@ import type { Cart, Product } from "@kernel/model";
 import type { DesignDef } from "@kernel/design";
 import type { HttpTypes } from "@medusajs/types";
 import type { AddLineInput, CommercePort, CommerceResult } from "@ports/commerce";
-import { mapProduct } from "./mapping";
+import { mapProduct, mapCart } from "./mapping";
 
 /** The SDK-facing seam: the two Store product reads the catalog needs. */
 export interface CatalogSource {
@@ -17,16 +17,45 @@ export interface CatalogSource {
   getProductByHandle(handle: string): Promise<HttpTypes.StoreProduct | undefined>;
 }
 
+/** The SDK-facing cart seam: raw Store carts in and out; mapping stays pure. The
+ *  region (hence currency) is baked into the source's config at construction. */
+export interface CartSource {
+  create(): Promise<HttpTypes.StoreCart>;
+  retrieve(id: string): Promise<HttpTypes.StoreCart | undefined>;
+  addLine(id: string, variantId: string, quantity: number): Promise<HttpTypes.StoreCart>;
+  updateLine(id: string, lineId: string, quantity: number): Promise<HttpTypes.StoreCart>;
+  removeLine(id: string, lineId: string): Promise<HttpTypes.StoreCart>;
+}
+
 export interface MedusaCommerceDeps {
   readonly source: CatalogSource;
   readonly resolveArtwork: (handle: string) => DesignDef | undefined;
   readonly currencyCode: string;
+  /** Present once the Store cart endpoints are wired (guest-checkout §8). */
+  readonly cart?: CartSource;
 }
 
 const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
+/** HTTP status the Medusa js-sdk attaches to a thrown FetchError, if any. */
+const statusOf = (e: unknown): number | undefined => {
+  const s = (e as { status?: unknown }).status;
+  return typeof s === "number" ? s : undefined;
+};
+
+/** A thrown SDK error → the right CommerceError value; nothing escapes the ring.
+ *  4xx the buyer can act on (bad request / conflict / unprocessable) → UserError;
+ *  404 → NotFound; everything else (5xx, network) → Unavailable. */
+const translate = (e: unknown): CommerceError => {
+  const status = statusOf(e);
+  if (status === 404) return CommerceError.notFound(messageOf(e));
+  if (status === 400 || status === 409 || status === 422)
+    return CommerceError.userError(messageOf(e));
+  return CommerceError.unavailable(messageOf(e));
+};
+
 export const makeMedusaCommerce = (deps: MedusaCommerceDeps): CommercePort => {
-  const { source, resolveArtwork } = deps;
+  const { source, resolveArtwork, cart } = deps;
 
   /** Join Store data with the manifest artwork; missing artwork → NotFound. */
   const join = (store: HttpTypes.StoreProduct): Result<CommerceError, Product> => {
@@ -35,8 +64,19 @@ export const makeMedusaCommerce = (deps: MedusaCommerceDeps): CommercePort => {
     return mapProduct(store, artwork);
   };
 
-  const pending = (detail: string): Result<CommerceError, Cart> =>
-    err(CommerceError.unavailable(`cart wiring lands in guest-checkout (§8): ${detail}`));
+  /** Run a cart-source call, mapping the raw Store cart and translating any throw. */
+  const withCart = async (
+    run: (c: CartSource) => Promise<HttpTypes.StoreCart | undefined>,
+    missing: string,
+  ): CommerceResult<Cart> => {
+    if (!cart) return err(CommerceError.unavailable("cart source not configured"));
+    try {
+      const store = await run(cart);
+      return store ? mapCart(store) : err(CommerceError.notFound(missing));
+    } catch (e) {
+      return err(translate(e));
+    }
+  };
 
   return {
     async listProducts(): CommerceResult<ReadonlyArray<Product>> {
@@ -62,20 +102,21 @@ export const makeMedusaCommerce = (deps: MedusaCommerceDeps): CommercePort => {
       }
     },
 
-    createCart(currencyCode): CommerceResult<Cart> {
-      return Promise.resolve(pending(`create ${currencyCode}`));
+    createCart(): CommerceResult<Cart> {
+      // The region (and thus currencyCode) is fixed by the source config.
+      return withCart((c) => c.create(), "cart");
     },
     getCart(id): CommerceResult<Cart> {
-      return Promise.resolve(pending(`get ${id}`));
+      return withCart((c) => c.retrieve(id), id);
     },
     addLine(id, line: AddLineInput): CommerceResult<Cart> {
-      return Promise.resolve(pending(`add ${line.variantId}×${line.quantity} to ${id}`));
+      return withCart((c) => c.addLine(id, line.variantId, line.quantity), id);
     },
     updateLine(id, lineId, quantity): CommerceResult<Cart> {
-      return Promise.resolve(pending(`update ${lineId}→${quantity} in ${id}`));
+      return withCart((c) => c.updateLine(id, lineId, quantity), id);
     },
     removeLine(id, lineId): CommerceResult<Cart> {
-      return Promise.resolve(pending(`remove ${lineId} from ${id}`));
+      return withCart((c) => c.removeLine(id, lineId), id);
     },
   };
 };
