@@ -10,7 +10,7 @@
     "test": "vitest run",
     "test:lessons": "vitest run tests/lessons",
     "drop": "tsx scripts/drop.ts",
-    "design": "node scripts/design.mjs",
+    "design": "tsx scripts/design.ts",
     "build": "tsc --noEmit"
   },
   "engines": {
@@ -18,6 +18,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^26.1.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",

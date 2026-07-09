@@ -24,7 +24,7 @@ test-results/
 .vitest/
 
 # generated print exports (kept out of history; regenerable via `npm run design -- --all`)
-designs/out/*.png
+designs/out/
 
 # os / editor
 .DS_Store
